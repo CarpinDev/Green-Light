@@ -4,5 +4,16 @@
   "engines": {
     "node": ">=24"
   },
-  "workspaces": ["apps/*", "packages/*"]
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build:engine": "npm run build -w @greenlight/engine",
+    "dev": "npm run build:engine && concurrently -k -n api,web -c green,cyan \"npm run start:dev -w @greenlight/api\" \"npm run web -w @greenlight/mobile\"",
+    "dev:phone": "npm run build:engine && concurrently -k -n api,expo -c green,magenta \"npm run start:dev -w @greenlight/api\" \"npm run start -w @greenlight/mobile\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  }
 }
