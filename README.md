@@ -143,9 +143,20 @@ Todos los comandos se ejecutan desde la raíz del repo.
 
 La primera vez, crea tu cuenta en la pantalla de registro con el `INVITE_CODE` de tu `.env`. Después necesitas al menos una cuenta bancaria con saldo confirmado para proyectar: créala en la pestaña Productos.
 
+### Atajo: todo desde la raíz
+
+Con Postgres corriendo, los pasos 4, 6 y 8 se reducen a un comando en una sola terminal:
+
+```bash
+npm run dev        # compila el motor, arranca la API y la app web
+npm run dev:phone  # igual, pero con Expo Go en lugar de la web
+```
+
+Los logs salen con el prefijo `[api]` / `[web]` (o `[expo]`). `Ctrl+C` detiene los dos; si uno se cae, el otro también se detiene. Para el QR de Expo Go y sus atajos de teclado (`r` para recargar, etc.), es mejor arrancar la app en su propia terminal como en el paso 8.
+
 ## Scripts útiles
 
-Se ejecutan desde la raíz con `npm run <script> -w <paquete>`.
+Desde la raíz: `npm run dev`, `npm run dev:phone` y `npm run build:engine` (ver arriba). El resto se ejecuta con `npm run <script> -w <paquete>`.
 
 **`@greenlight/engine`**
 
