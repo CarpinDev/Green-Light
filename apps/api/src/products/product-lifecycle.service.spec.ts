@@ -6,6 +6,7 @@ import { OneOffIncome } from '../incomes/entities/one-off-income.entity';
 import { RecurringIncome } from '../incomes/entities/recurring-income.entity';
 import { CapitalPayment } from '../movements/entities/capital-payment.entity';
 import { Expense } from '../movements/entities/expense.entity';
+import { DebtPayment } from '../payments/entities/debt-payment.entity';
 import { buildProjection } from '../projection/build-projection';
 import { excludeArchived } from '../projection/exclude-archived';
 import { FakeDb } from '../testing/fake-db';
@@ -143,6 +144,24 @@ describe('eliminar y archivar productos', () => {
       expect(countOf(StatementCheck, 'productId', OTRA)).toBe(1);
       expect(countOf(ProductRate, 'productId', OTRA)).toBe(1);
       expect(countOf(AccountBalance, 'productId', AHORROS)).toBe(1);
+    });
+
+    it('se lleva los pagos confirmados de la tarjeta y deja los de las otras', async () => {
+      const pago = (id: number, productId: number) => ({
+        id,
+        productId,
+        scheduledDate: '2026-10-22',
+        paidDate: '2026-11-04',
+        amountCents: 100,
+        sourceAccountId: null,
+        isExternal: true,
+      });
+      db.seed(DebtPayment, [pago(1, NU), pago(2, OTRA)]);
+
+      await lifecycle.remove(USER, NU);
+
+      expect(countOf(DebtPayment, 'productId', NU)).toBe(0);
+      expect(countOf(DebtPayment, 'productId', OTRA)).toBe(1);
     });
 
     it('borra también una cuenta con sus saldos y un préstamo con su tasa', async () => {

@@ -8,6 +8,7 @@ import { OneOffIncome } from '../incomes/entities/one-off-income.entity';
 import { RecurringIncome } from '../incomes/entities/recurring-income.entity';
 import { CapitalPayment } from '../movements/entities/capital-payment.entity';
 import { Expense } from '../movements/entities/expense.entity';
+import { DebtPayment } from '../payments/entities/debt-payment.entity';
 import { toEngineLoan, toLoanPrepayment } from '../projection/mappers';
 import { CardPlanService } from './card-plan.service';
 import { AccountBalance } from './entities/account-balance.entity';
@@ -77,6 +78,8 @@ export class ProductLifecycleService {
         throw new ConflictException(blockedMessage(product.kind, usage.blockers, 'eliminar'));
 
       await manager.delete(CapitalPayment, { userId, productId });
+      // Los pagos confirmados de la tarjeta o el préstamo: su llave al producto es RESTRICT
+      await manager.delete(DebtPayment, { userId, productId });
       await manager.delete(Expense, { userId, sourceProductId: productId });
       await manager.delete(StatementCheck, { userId, productId });
       await manager.delete(AccountBalance, { userId, productId });
